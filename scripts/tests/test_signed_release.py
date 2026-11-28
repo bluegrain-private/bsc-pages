@@ -133,7 +133,15 @@ class SignedReleaseTest(unittest.TestCase):
         (site / 'src').mkdir(parents=True)
         (site / 'docs/privacy/app').mkdir(parents=True)
         release = contract.read(contract.ROOT / 'src/release.json')
-        downloads = contract.metadata(contract.read(contract.ROOT / 'src/downloads.json'), release)
+        # Keep import fixtures independent of whichever app version the site now
+        # advertises; the incoming fictional release is always 1.12.3/code 30.
+        release.update(version='1.12.2', versionCode=29, tag='v1.12.2-preview.1')
+        downloads = {
+            edition: dict(filename=f'santa-cruz-modern-1.12.2-{edition}.apk',
+                          version='1.12.2', versionCode=29, tag='v1.12.2-preview.1',
+                          package=package, bytes=123, sha256='c' * 64)
+            for edition, package in contract.PACKAGES.items()
+        }
         (site / 'src/release.json').write_text(json.dumps(release))
         (site / 'src/downloads.json').write_text(json.dumps(downloads))
         return site, release, downloads
