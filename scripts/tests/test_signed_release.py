@@ -108,6 +108,16 @@ class SignedReleaseTest(unittest.TestCase):
             contract.public_bundle(self.directory, self.pin)
         verify.assert_not_called()
 
+    def test_wrong_public_filename_is_rejected_before_import_or_apk_verification(self):
+        renamed = self.directory / 'arbitrary-live.apk'
+        self.apk.rename(renamed)
+        self.manifest['assets'][renamed.name] = self.manifest['assets'].pop(self.apk.name)
+        self.manifest['apk'] = renamed.name
+        self.seal()
+        with patch.object(contract, 'verify_apk') as verify, self.assertRaises(ValueError):
+            contract.public_bundle(self.directory, self.pin)
+        verify.assert_not_called()
+
     def test_self_declared_certificate_and_instrumentation_inventory_do_not_override_policy(self):
         original = copy.deepcopy(self.manifest)
         for changed in [{'certificates': ['0' * 64]}, {'assets': original['assets'] | {'upgrade-test.apk': 'f' * 64}},

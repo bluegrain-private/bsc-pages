@@ -135,7 +135,10 @@ def public_bundle(directory, expected):
             or manifest['tag'] != 'v' + manifest['version']['versionName']):
         raise ValueError('Invalid public release identity or provenance.')
     apk = filename(manifest['apk'])
-    if not apk.endswith('-live.apk') or set(manifest['assets']) != {apk, 'RELEASE-NOTES.md'}:
+    name = manifest['version']['versionName']
+    code = manifest['version']['versionCode']
+    if (apk not in {f'santa-cruz-modern-{name}-live.apk', f'santa-cruz-modern-{name}-{code}-live.apk'}
+            or set(manifest['assets']) != {apk, 'RELEASE-NOTES.md'}):
         raise ValueError('Public assets must contain only the signed live APK and release notes.')
     for name, pin in manifest['assets'].items():
         path = directory / filename(name)
