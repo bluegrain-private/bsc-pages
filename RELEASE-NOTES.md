@@ -1,19 +1,24 @@
-Santa Cruz Modern 1.12.2 (29) updates all seven interface languages: Spanish, English, German, French, Russian, Ukrainian and Portuguese. Android 8.0 (API 26) or later is required. This signed APK release updates existing installations signed with the retained distribution key; no Google Play publication is included.
+# 1.12.18
 
-Changes in this preview:
+This stable release includes the improvements since the 1.12.7 preview:
 
-- Clearer wording for recipient identity, requesting bank quotes, loaded transaction history and uncertain outcomes.
-- Corrected saved-login, biometric, Token BSC, statement and demo transaction labels.
-- Context comments beside app and website translations document where text appears, its action, arguments and data boundaries.
-- Updated website translations, accessible language navigation, localized Android Help links and privacy-page descriptions.
+- Preserve eligible funding choices and balances in service-payment pickers.
+- Center the signed-out login actions and simplify account/service labels.
+- Streamline Token BSC consent, eligible SMS assistance and return from the
+  bank's identity-verification page. Android approval remains required for each
+  shared message; manual entry and explicit operation verification remain available.
+- Recover interrupted token setup using fresh bank login status. Preserve pending
+  enrollment data and require bank acceptance before activation.
+- Keep confirmed token status and explicit revocation in Settings; generated
+  token codes remain internal.
+- Include updated guidance in all seven languages. Terms 2026-10-22.2 require
+  renewed acceptance while preserving the prior consent record.
 
-Choose the correct edition:
+Simplify account details and history: remove the repeated masked-number/currency
+subtitle and the deposit-balance caption. Retain balance currency, credit labels
+and the separate account-number disclosure/copy controls.
 
-- **Offline demo** (`com.santacruz.modern.demo`): fictional accounts and simulated operations; no Internet permission, banking credentials or real-money movement. It does not contain every advanced flow shown in the videos.
-- **Experimental live banking** (`com.santacruz.modern`): independent client using the existing sideload configuration. Bank authorization, current compatibility and owner-account validation remain unresolved. It is not an official or bank-endorsed application. Existing TLS checks, SMS message consent, explicit financial verification, read-only card services and uncertain-outcome guards are preserved.
-
-Both APKs use the existing distribution certificate, SHA-256:
-`ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd`.
-Verify `SHA256SUMS` before installing. Do not uninstall an existing app to bypass a signing mismatch: it may hold token state or unresolved-operation markers. The separate demo package can coexist with the banking edition.
-
-Website videos retain fictional data and fake banking transports. Translation corrections do not establish successful live banking or native-speaker/legal certification. Privacy and download guides: https://dk-bluegrain.github.io/bsc-pages/
+Add token-request diagnostics limited to step, HTTP status and protocol result
+codes, excluding personal data, credentials and payloads. These help identify the
+live verification failure; they do not establish that the bank error is resolved.
+Preserve all pending enrollment data and existing operation protections.

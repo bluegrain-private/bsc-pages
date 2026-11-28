@@ -1,20 +1,20 @@
 {
   "demo": {
+    "version": "1.12.2",
+    "versionCode": 29,
+    "tag": "v1.12.2-preview.1",
+    "package": "com.santacruz.modern.demo",
     "filename": "santa-cruz-modern-1.12.2-demo.apk",
     "sha256": "b78ce76e9da80186ece8b491fa30bef9cc53ba99184a84339660a123dddac46a",
-    "bytes": 76689191,
-    "version": "1.12.2",
-    "versionCode": 29,
-    "tag": "v1.12.2-preview.1",
-    "package": "com.santacruz.modern.demo"
+    "bytes": 76689191
   },
   "live": {
-    "filename": "santa-cruz-modern-1.12.2-live.apk",
-    "sha256": "4067941955a750c12cad016fb56bf03a6af8a7ee872b5b5032a03dd3b2fd8b44",
-    "bytes": 76689401,
-    "version": "1.12.2",
-    "versionCode": 29,
-    "tag": "v1.12.2-preview.1",
-    "package": "com.santacruz.modern"
+    "filename": "santa-cruz-modern-1.12.18-47-live.apk",
+    "sha256": "a17f9ce1f5eabbb6a027bc4ae6027eb7b47d678b8b07128f1b914a88f94faa1f",
+    "bytes": 76836409,
+    "version": "1.12.18",
+    "versionCode": 47,
+    "package": "com.santacruz.modern",
+    "tag": "v1.12.18"
   }
 }
