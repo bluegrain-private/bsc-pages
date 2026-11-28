@@ -1,3 +1,23 @@
+# Signed release and custom-domain verification
+
+The current website implementation generates canonical and alternate routes,
+robots, sitemap and `docs/CNAME` for `https://bsc.apps.bluegrain.org/`. Existing
+APK and media versions remain pinned until an actual verified release is imported.
+The publication gate runs Android `apksigner` verification and manifest identity
+checks for every advertised edition. Public handoffs exclude private inputs and
+instrumentation; conflicting public assets and source identities stop publication.
+
+Targeted Python tests cover missing/wrong/multiple signers, Android tool rejection,
+debuggable/wrong package/version APKs, wrong bytes, public-manifest pins and asset
+allowlists, version downgrade/reuse, missing privacy exports and immutable retry
+handling. These fictional fixtures verify publication control flow; they are not
+new APK signing or emulator evidence. The existing source/media checks and browser
+checks remain the website verification commands documented in README.md.
+
+The sections below preserve historical executions and their original scope. They
+do not establish that this domain is deployed, that Google developer registration
+has completed, or that a new APK has been built or published.
+
 # Translation update and signed app release — 1.12.2 (29)
 
 Five sequential translation review/fix passes ran in separate agents across the

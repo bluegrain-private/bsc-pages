@@ -2,6 +2,7 @@
 """Check static routes, offline assets, media limits, captions and download boundaries."""
 from pathlib import Path
 from translation_catalog import load_catalog, check_catalog_contexts
+from release_contract import SITE, metadata, release_url
 from html import escape as E
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
@@ -24,10 +25,14 @@ for filename,info in install_provenance['screenshots'].items():
  assert hashlib.sha256((DOCS/'media/install'/filename).read_bytes()).hexdigest()==info['sha256']
 release=json.loads((ROOT/'src/release.json').read_text())
 assert re.fullmatch(r'[0-9a-f]{40}', release['appSourceCommit'] or ''), 'Pin merged app source before publication'
-assert release['tag']==f"v{release['version']}-preview.1" and release['versionCode']==29
+downloads=metadata(downloads,release)
+assert release['version']==downloads['live']['version'] and release['versionCode']==downloads['live']['versionCode']
+assert release['tag']==downloads['live']['tag']
+assert (DOCS/'CNAME').read_text()=='bsc.apps.bluegrain.org\n'
+assert 'Sitemap: '+SITE+'/sitemap.xml' in (DOCS/'robots.txt').read_text()
 assert install_provenance['apk']==release['installationIllustrations']['apk'], 'Historical installation evidence changed'
 for edition,item in downloads.items():
- assert item['filename']==f"santa-cruz-modern-{release['version']}-{edition}.apk" and re.fullmatch(r'[0-9a-f]{64}', item['sha256'])
+ assert item['filename'].endswith('-'+edition+'.apk') and re.fullmatch(r'[0-9a-f]{64}', item['sha256'])
 media=json.loads((ROOT/'src/media.json').read_text())
 poster_policy=json.loads((ROOT/'src/poster-frames.json').read_text())
 posters=json.loads((DOCS/'media/posters.json').read_text())
@@ -94,6 +99,10 @@ for lang,c in content.items():
  for path in (DOCS/lang/'index.html',DOCS/lang/'privacy/index.html',DOCS/lang/'download/index.html') + ((DOCS/'index.html',) if lang=='es' else ()):
   s=path.read_text();p=Page();p.feed(s)
   assert f'<html lang="{lang}">' in s and not p.forms
+  assert 'https://dk-bluegrain.github.io/bsc-pages' not in s
+  section='privacy/' if path.parent.name=='privacy' else 'download/' if path.parent.name=='download' else ''
+  assert f'<link rel="canonical" href="{SITE}/{lang}/{section}">' in s
+  assert all(f'hreflang="{code}" href="{SITE}/{code}/{section}"' in s for code in content)
   assert f'<nav class="languages" aria-label="{E(c["languageNavLabel"])}">' in s, (lang, 'Language navigation accessible name')
   description=c['privacyIntro'] if path.parent.name=='privacy' else download_copy['languages'][lang]['intro'] if path.parent.name=='download' else ux[lang]['intro']
   assert f'<meta name="description" content="{E(description)}">' in s, (lang, path, 'Route-specific localized description')
@@ -120,7 +129,7 @@ for lang,c in content.items():
    u=urlsplit(ref)
    if u.scheme or u.netloc:
     assert u.scheme in ('https','mailto'),f'Unexpected remote URI {path} {ref}'
-    if '/releases/download/' in ref:assert f"/{release['tag']}/" in ref
+    if '/releases/download/' in ref:assert any(ref.startswith(release_url(item)+'/') for item in downloads.values())
     continue
    if not u.path:
     if u.fragment:assert u.fragment in p.ids, (path,ref)

@@ -1,19 +1,19 @@
 # Santa Cruz Modern — fewer steps, more clarity
 
-Seven-language static app showcase at https://dk-bluegrain.github.io/bsc-pages/.
+Seven-language static app showcase at https://bsc.apps.bluegrain.org/.
 Spanish is the default; English, German, French, Russian, Ukrainian and Portuguese
 have direct URLs and matching privacy pages. Native fictional screenshots and a
 feature tour show SMS autofill, remembered biometric access, searchable history
 and recipients, separate currencies, native PDFs, QR requests and clear reviews.
 
-The private Android source is https://github.com/dk-bluegrain/bsc. APKs and checksums
+The private Android source is https://github.com/bluegrain-private/bsc. APKs and checksums
 are public versioned Release assets, excluded from website history. The live
 edition is independent and experimental: bank authorization, current compatibility
 and owner-account validation remain unresolved. No Google Play submission.
 
 ## Build and preview
 
-Requires Python3, FFmpeg and FFprobe; HTML generation uses the Python standard
+Requires Python 3.11+, FFmpeg and FFprobe; HTML generation uses the Python standard
 library. Optional voice generation uses `requirements-media.txt`. Approved
 media is canonical in `docs/media/`; HTML generation preserves it. Preview
 images use reviewed frames from the final video masters, pinned in `src/poster-
@@ -168,38 +168,82 @@ against its canonical ordered actions, privacy and versioned downloads. At 820 p
 all 98 localized players decode video and audio with the selected page language’s
 native captions; each complete caption sequence matches its transcript and an
 actual playing cue is checked. Use
-`--url https://dk-bluegrain.github.io/bsc-pages/` for anonymous public verification.
+`--url https://bsc.apps.bluegrain.org/` for anonymous public verification.
 Static checks additionally verify all local assets, 14 silent videos, 98 timed
 caption tracks, actual SMS events in the leading tour segments, login exclusions,
 source metadata and file budgets. See [VERIFICATION.md](VERIFICATION.md).
 
-## Publish
+## Publish signed releases
 
-Build and verify signed APKs in the private source using its retained dedicated
-key. Keep version names, codes, filenames, checksums, release tag and source pin
-consistent. Never commit APKs, private bank configuration or signing material.
-Commit verified website source and generated `docs/` locally before deployment.
+The private Android repository owns building, signing and upgrade verification.
+Its website-publication workflow imports the exact promoted signed APK and a
+sanitized public manifest into this repository. There is no Google Play upload.
+The live package and retained distribution certificate stay unchanged. Every
+advertised APK, including the historical demo, must pass `apksigner verify` and
+actual Android manifest identity checks before any release or deployment write.
+A matching file hash alone does not satisfy the signing gate.
+
+The public handoff contains exactly four files: the live APK, `RELEASE-NOTES.md`,
+`release-manifest.json` and `SHA256SUMS`. The manifest pins package, version, source,
+certificate and both payload hashes. The private signing key, configuration files,
+signed upgrade instrumentation and private reports remain outside this repository
+and its public Release assets. The banking APK itself necessarily contains its
+explicitly configured client integration; it must not contain personal credentials.
+
+For a reviewed local handoff, first import the sanitized, manifest-pinned payload:
 
 ```sh
-python3 scripts/publish.py --apk-directory /absolute/private-source/distribution
+python3 scripts/import-release.py --directory /private/public-payload \
+  --manifest-sha256 APPROVED_PUBLIC_MANIFEST_SHA256 \
+  --privacy-directory /private/exported-privacy
+python3 scripts/check.py
+python3 -m unittest discover -s scripts/tests
 ```
 
-For a new version this tags the verified website commit, checks all Release asset
-hashes and publishes assets before pushing the new download links to main. Pages
-uses branch deployment from `main:/docs`. The helper then anonymously compares
-every deployed file and both APKs against local hashes.
-
-A website/media-only update keeps existing APK assets and their tag immutable:
+The importer retains the demo's own version/tag/hash and preserves the genuine
+historical screenshot and walkthrough provenance. Commit verified metadata,
+release notes, privacy exports and generated `docs/` before publication:
 
 ```sh
-python3 scripts/publish.py --website-only \
-  --apk-directory /absolute/private-source/distribution
+python3 scripts/publish.py --apk-directory /private/public-payload --dry-run
+python3 scripts/publish.py --apk-directory /private/public-payload
 ```
 
-Current APKs are 1.12.2 (29), tag `v1.12.2-preview.1`. Changing signing keys prevents
-updates over existing installations; preserve the retained private key and owner
-state. The `.demo` package coexists with the ordinary live package. The explicitly
-requested experimental live binary carries shared client configuration, while
-both repositories exclude the private configuration files.
+Add `--stable` for the same stable channel as the private source release. The dry
+run performs signature, package, version, byte and remote-conflict checks without
+writing a tag, release, asset, branch or Pages build. Publication verifies existing
+assets before recovery, never overwrites conflicting bytes, and makes assets
+public before pushing the new download links. A retry can reuse an identical
+release from an earlier website commit without moving its immutable tag.
 
-`src/release.json` pins the current version, code, release tag, merged app source and signing certificate. `src/downloads.json` contains exact APK sizes and SHA-256 hashes. Installation illustrations and walkthrough provenance remain pinned to their original 1.12.1 captures.
+A website-only change retains all advertised APK releases and their tags:
+
+```sh
+python3 scripts/publish.py --website-only --apk-directory /private/apks --dry-run
+python3 scripts/publish.py --website-only --apk-directory /private/apks
+```
+
+Missing historical APKs are downloaded from their pinned public release into a
+temporary directory and checked against the certificate and exact metadata. No
+APK is committed into website Git history. `--verify-only` resumes anonymous
+site/download verification without publication or deployment writes. `--receipt`
+can retain the verified app source, website commit, immutable tag and download
+identities in a local JSON file outside the handoff directory.
+
+## Custom domain
+
+The canonical origin is `https://bsc.apps.bluegrain.org/`, with language routes
+at its root. The generator writes `docs/CNAME`, canonical/alternate URLs, robots
+and sitemap from this reviewed origin. GitHub Pages must use `main:/docs`, legacy
+branch deployment and custom domain `bsc.apps.bluegrain.org` before publication.
+The publisher checks these settings before writing new public assets.
+
+At the DNS provider, configure a CNAME for `bsc.apps.bluegrain.org` pointing to
+`bluegrain-private.github.io`, without a repository path. Enable GitHub Pages
+HTTPS enforcement after its certificate becomes available. The publisher verifies
+all deployed documents and signed APK downloads anonymously over HTTPS.
+
+`src/release.json` pins the current live release and certificate.
+`src/downloads.json` pins each edition's package, version, tag, filename, size and
+SHA-256. Installation illustrations and walkthrough metadata retain their original
+capture version and source; a new APK does not relabel historical media.
